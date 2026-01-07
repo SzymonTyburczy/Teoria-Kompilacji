@@ -1,36 +1,27 @@
 import sys
-from Scanner import Scanner
-from Parser import MParser
-import TreePrinter  # Import to add printTree methods to AST classes
-
-
-def main():
-    if len(sys.argv) < 2:
-        print("Usage: python main.py <input_file>")
-        sys.exit(1)
-
-    filename = sys.argv[1]
-
-    try:
-        with open(filename, 'r') as f:
-            text = f.read()
-    except FileNotFoundError:
-        print(f"Error: File '{filename}' not found")
-        sys.exit(1)
-
-    lexer = Scanner()
-    parser = MParser()
-
-    try:
-        ast = parser.parse(lexer.tokenize(text))
-        if ast is not None:
-            ast.printTree()
-    except Exception as e:
-        print(f"Error during parsing: {e}")
-        import traceback
-        traceback.print_exc()
-        sys.exit(1)
+from scanner import Scanner
+from parser import MatrixParser
+import TreePrinter
 
 
 if __name__ == '__main__':
-    main()
+    filename = sys.argv[1] if len(sys.argv) > 1 else "example1.m"
+
+    try:
+        with open(filename, "r") as file:
+            text = file.read()
+
+        scanner = Scanner()
+        parser = MatrixParser()
+
+        ast = parser.parse(scanner.tokenize(text))
+
+        if ast and not parser.errors:
+            ast.printTree()
+        elif parser.errors:
+            print(f"Parsing failed with {len(parser.errors)} error(s)")
+
+    except FileNotFoundError:
+        print(f"Error: File '{filename}' not found")
+    except Exception as e:
+        print(f"Error: {e}")

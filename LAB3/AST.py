@@ -1,68 +1,49 @@
-# AST Node Classes
-
-class Node(object):
-    def __str__(self):
-        return self.printTree()
+class Node:
+    pass
 
 
-class IntNum(Node):
-    def __init__(self, value):
-        self.value = value
+class Program(Node):
+    def __init__(self, statements):
+        self.statements = statements
 
 
-class FloatNum(Node):
-    def __init__(self, value):
-        self.value = value
-
-
-class String(Node):
-    def __init__(self, value):
-        self.value = value
-
-
-class Variable(Node):
-    def __init__(self, name):
-        self.name = name
-
-
-class BinExpr(Node):
+class BinOp(Node):
     def __init__(self, op, left, right):
         self.op = op
         self.left = left
         self.right = right
 
 
-class RelExpr(Node):
-    def __init__(self, op, left, right):
+class UnaryOp(Node):
+    def __init__(self, op, expr):
         self.op = op
-        self.left = left
-        self.right = right
+        self.expr = expr
 
 
-class AssignExpr(Node):
-    def __init__(self, op, left, right):
+class Assign(Node):
+    def __init__(self, op, lvalue, expr):
         self.op = op
-        self.left = left
-        self.right = right
+        self.lvalue = lvalue
+        self.expr = expr
 
 
-class IfElse(Node):
-    def __init__(self, condition, if_body, else_body=None):
+class If(Node):
+    def __init__(self, condition, then_stmt, else_stmt=None):
         self.condition = condition
-        self.if_body = if_body
-        self.else_body = else_body
+        self.then_stmt = then_stmt
+        self.else_stmt = else_stmt
 
 
-class WhileLoop(Node):
+class While(Node):
     def __init__(self, condition, body):
         self.condition = condition
         self.body = body
 
 
-class ForLoop(Node):
-    def __init__(self, variable, range_expr, body):
-        self.variable = variable
-        self.range = range_expr
+class For(Node):
+    def __init__(self, var, range_expr, body):
+        self.var = var
+        self.range_expr = range_expr
         self.body = body
 
 
@@ -81,55 +62,58 @@ class Continue(Node):
 
 
 class Return(Node):
-    def __init__(self, value=None):
-        self.value = value
+    def __init__(self, expr=None):
+        self.expr = expr
 
 
 class Print(Node):
-    def __init__(self, args):
-        self.args = args if isinstance(args, list) else [args]
+    def __init__(self, expressions):
+        self.expressions = expressions
 
 
-class InstructionList(Node):
-    def __init__(self):
-        self.instructions = []
-
-    def add(self, instruction):
-        self.instructions.append(instruction)
+class Compound(Node):
+    def __init__(self, statements):
+        self.statements = statements
 
 
-class FunctionCall(Node):
-    def __init__(self, name, args):
+class Variable(Node):
+    def __init__(self, name):
         self.name = name
-        self.args = args if isinstance(args, list) else [args]
 
 
-class Transpose(Node):
-    def __init__(self, expr):
-        self.expr = expr
+class IntNum(Node):
+    def __init__(self, value):
+        self.value = value
 
 
-class Negation(Node):
-    def __init__(self, expr):
-        self.expr = expr
+class FloatNum(Node):
+    def __init__(self, value):
+        self.value = value
+
+
+class String(Node):
+    def __init__(self, value):
+        self.value = value
 
 
 class ArrayRef(Node):
-    def __init__(self, array, indices):
-        self.array = array
-        self.indices = indices if isinstance(indices, list) else [indices]
+    def __init__(self, name, row_index, col_index=None):
+        self.name = name
+        self.row_index = row_index
+        self.col_index = col_index
 
 
-class MatrixInit(Node):
+class Matrix(Node):
     def __init__(self, rows):
         self.rows = rows
 
 
-class Vector(Node):
-    def __init__(self, elements):
-        self.elements = elements
+class MatrixFunction(Node):
+    def __init__(self, func_name, arg):
+        self.func_name = func_name
+        self.arg = arg
 
 
-class Error(Node):
-    def __init__(self):
-        pass
+class ExpressionStmt(Node):
+    def __init__(self, expr):
+        self.expr = expr
