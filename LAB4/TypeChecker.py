@@ -30,9 +30,7 @@ class TypeChecker(NodeVisitor):
         self.loop_depth = 0
         self.errors = []
         
-        # Type compatibility for binary operations
         self.ttype = {
-            # Arithmetic operations
             '+': {
                 ('int', 'int'): 'int',
                 ('int', 'float'): 'float',
@@ -55,7 +53,7 @@ class TypeChecker(NodeVisitor):
                 ('float', 'int'): 'float',
                 ('float', 'float'): 'float',
                 ('matrix', 'matrix'): 'matrix',
-                ('vector', 'vector'): 'int',  # dot product
+                ('vector', 'vector'): 'int',
             },
             '/': {
                 ('int', 'int'): 'int',
@@ -64,7 +62,7 @@ class TypeChecker(NodeVisitor):
                 ('float', 'float'): 'float',
                 ('matrix', 'matrix'): 'matrix',
             },
-            # Element-wise operations
+
             '.+': {
                 ('vector', 'vector'): 'vector',
                 ('matrix', 'matrix'): 'matrix',
@@ -81,7 +79,7 @@ class TypeChecker(NodeVisitor):
                 ('vector', 'vector'): 'vector',
                 ('matrix', 'matrix'): 'matrix',
             },
-            # Comparison operations
+
             '<': {
                 ('int', 'int'): 'int',
                 ('int', 'float'): 'int',
@@ -144,7 +142,6 @@ class TypeChecker(NodeVisitor):
             
         lineno = getattr(node, 'lineno', None)
         
-        # Check if operation is valid
         if op in self.ttype:
             key = (type1[0] if isinstance(type1, tuple) else type1, 
                    type2[0] if isinstance(type2, tuple) else type2)
@@ -153,17 +150,16 @@ class TypeChecker(NodeVisitor):
                 self.error(f"Type mismatch: cannot perform '{op}' on {type1} and {type2}", lineno)
                 return None
             
-            # Check dimensions for matrix/vector operations
             if isinstance(type1, tuple) and isinstance(type2, tuple):
                 if type1[0] in ['vector', 'matrix'] and type2[0] in ['vector', 'matrix']:
                     if op in ['+', '-', '.+', '.-', '.*', './']:
-                        # Element-wise operations require same dimensions
+    
                         if type1[1] != type2[1]:
                             self.error(f"Incompatible dimensions for '{op}': {type1[1]} and {type2[1]}", lineno)
                             return None
                         return (type1[0], type1[1])
                     elif op == '*':
-                        # Matrix multiplication: (m,n) * (n,p) = (m,p)
+       
                         if type1[0] == 'matrix' and type2[0] == 'matrix':
                             if type1[1][1] != type2[1][0]:
                                 self.error(f"Incompatible dimensions for matrix multiplication: {type1[1]} and {type2[1]}", lineno)
@@ -197,10 +193,10 @@ class TypeChecker(NodeVisitor):
         elif node.op == 'TRANSPOSE':
             if isinstance(expr_type, tuple):
                 if expr_type[0] == 'matrix':
-                    # Transpose (m,n) -> (n,m)
+
                     return ('matrix', (expr_type[1][1], expr_type[1][0]))
                 elif expr_type[0] == 'vector':
-                    # Vector transpose
+
                     return expr_type
             self.error(f"Cannot transpose {expr_type}", lineno)
             return None
@@ -215,12 +211,12 @@ class TypeChecker(NodeVisitor):
             var_name = node.lvalue.name
             
             if node.op == '=':
-                # Simple assignment
+
                 if expr_type:
                     self.symbol_table.put(var_name, VariableSymbol(var_name, expr_type[0] if isinstance(expr_type, tuple) else expr_type, 
                                                                    expr_type[1] if isinstance(expr_type, tuple) else None))
             else:
-                # Compound assignment (+=, -=, *=, /=)
+
                 var_symbol = self.symbol_table.get(var_name)
                 if var_symbol is None:
                     self.error(f"Variable '{var_name}' not defined", lineno)
@@ -228,8 +224,7 @@ class TypeChecker(NodeVisitor):
                 
                 var_type = (var_symbol.type, var_symbol.shape) if var_symbol.shape else var_symbol.type
                 
-                # Convert compound assignment to binary operation
-                op = node.op[0]  # Get '+', '-', '*', '/' from '+=', etc.
+                op = node.op[0]
                 result_type = self.check_binary_op(op, var_type, expr_type, lineno)
                 
                 if result_type and var_type != result_type:
@@ -268,7 +263,6 @@ class TypeChecker(NodeVisitor):
     def visit_For(self, node):
         self.visit(node.range_expr)
         
-        # Add loop variable to symbol table
         self.symbol_table.put(node.var, VariableSymbol(node.var, 'int'))
         
         self.loop_depth += 1
@@ -346,9 +340,7 @@ class TypeChecker(NodeVisitor):
         if row_type not in ['int', 'float']:
             self.error(f"Array index must be numeric, got {row_type}", lineno)
         
-        # Check if it's a matrix reference or vector reference
         if node.col_index:
-            # Matrix reference: array[row, col]
             col_type = self.visit(node.col_index)
             if col_type not in ['int', 'float']:
                 self.error(f"Array index must be numeric, got {col_type}", lineno)
@@ -357,7 +349,6 @@ class TypeChecker(NodeVisitor):
                 self.error(f"Variable '{node.name}' is not a matrix", lineno)
                 return None
             
-            # Check bounds if indices are constants
             if isinstance(node.row_index, AST.IntNum) and isinstance(node.col_index, AST.IntNum):
                 if var_symbol.shape:
                     rows, cols = var_symbol.shape
@@ -366,19 +357,16 @@ class TypeChecker(NodeVisitor):
                     if node.col_index.value < 0 or node.col_index.value >= cols:
                         self.error(f"Column index {node.col_index.value} out of bounds for matrix of shape {var_symbol.shape}", lineno)
             
-            return 'int'  # Single element
+            return 'int'
         else:
-            # Vector reference: array[index]
             if var_symbol.type == 'vector':
-                # Check bounds if index is constant
                 if isinstance(node.row_index, AST.IntNum):
                     if var_symbol.shape:
                         size = var_symbol.shape[0]
                         if node.row_index.value < 0 or node.row_index.value >= size:
                             self.error(f"Index {node.row_index.value} out of bounds for vector of size {size}", lineno)
-                return 'int'  # Single element
+                return 'int'
             elif var_symbol.type == 'matrix':
-                # Accessing a row of a matrix
                 if isinstance(node.row_index, AST.IntNum):
                     if var_symbol.shape:
                         rows = var_symbol.shape[0]
@@ -397,7 +385,6 @@ class TypeChecker(NodeVisitor):
         if not node.rows:
             return ('matrix', (0, 0))
         
-        # First, evaluate all row types
         row_types = []
         for row in node.rows:
             row_elements = []
@@ -406,14 +393,12 @@ class TypeChecker(NodeVisitor):
                 row_elements.append(elem_type)
             row_types.append(row_elements)
         
-        # Check if this is a matrix of vectors (nested structure)
-        # If first element of first row is a vector/matrix, we have nested structure
         if row_types and row_types[0] and isinstance(row_types[0][0], tuple):
-            # This is like [[1,2,3], [4,5,6]] - matrix built from vectors
+
             first_elem_type = row_types[0][0]
             
             if first_elem_type[0] == 'vector':
-                # Check all elements are vectors of same length
+
                 expected_len = first_elem_type[1][0]
                 
                 for i, row in enumerate(row_types):
@@ -424,21 +409,18 @@ class TypeChecker(NodeVisitor):
                         if elem_type[1][0] != expected_len:
                             self.error(f"Matrix initialized with vectors of different sizes: {expected_len} vs {elem_type[1][0]}", lineno)
                 
-                # Return matrix dimensions: (number of vectors, vector length)
                 num_rows = len(row_types)
                 return ('matrix', (num_rows, expected_len))
             elif first_elem_type[0] == 'matrix':
                 self.error(f"Cannot create matrix from matrix elements", lineno)
                 return None
         
-        # Standard case: matrix of scalars
         first_row_len = len(node.rows[0])
         for i, row in enumerate(node.rows):
             if len(row) != first_row_len:
                 self.error(f"Matrix row {i} has different length ({len(row)}) than first row ({first_row_len})", lineno)
                 return None
             
-            # Check types in row - only scalars allowed
             for j, elem_type in enumerate(row_types[i]):
                 if elem_type not in ['int', 'float']:
                     if isinstance(elem_type, tuple):
@@ -462,9 +444,7 @@ class TypeChecker(NodeVisitor):
             self.error(f"Function '{node.func_name}' requires integer argument, got {arg1_type}", lineno)
             return None
         
-        # Check if it's a single argument (square matrix) or two arguments (rectangular)
         if node.arg2 is None:
-            # Single argument: eye(n), zeros(n), ones(n) - creates nxn matrix
             if isinstance(node.arg1, AST.IntNum):
                 size = node.arg1.value
                 if size <= 0:
@@ -473,14 +453,12 @@ class TypeChecker(NodeVisitor):
                 return ('matrix', (size, size))
             return ('matrix', (None, None))
         else:
-            # Two arguments: zeros(m, n), ones(m, n) - creates mxn matrix
             arg2_type = self.visit(node.arg2)
             
             if arg2_type not in ['int', 'float']:
                 self.error(f"Function '{node.func_name}' requires integer arguments, got {arg2_type}", lineno)
                 return None
             
-            # eye() doesn't support two arguments in MATLAB
             if node.func_name == 'eye' and node.arg2 is not None:
                 if isinstance(node.arg1, AST.IntNum) and isinstance(node.arg2, AST.IntNum):
                     rows = node.arg1.value

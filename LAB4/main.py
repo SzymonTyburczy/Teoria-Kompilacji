@@ -18,10 +18,6 @@ if __name__ == '__main__':
         ast = parser.parse(scanner.tokenize(text))
 
         if ast and not parser.errors:
-            # Print AST
-            # ast.printTree()
-            
-            # Type checking
             typeChecker = TypeChecker()
             typeChecker.visit(ast)
             

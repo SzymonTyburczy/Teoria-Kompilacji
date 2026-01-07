@@ -5,7 +5,7 @@ import AST
 
 class MatrixParser(Parser):
     tokens = Scanner.tokens
-
+    # debugfile = 'parser.out'
     precedence = (
         ('nonassoc', 'IFX'),
         ('nonassoc', 'ELSE'),
@@ -58,9 +58,9 @@ class MatrixParser(Parser):
     def simple_statement(self, p):
         return p.assignment
 
-    @_('expression')
-    def simple_statement(self, p):
-        return AST.ExpressionStmt(p.expression)
+    # @_('expression')
+    # def simple_statement(self, p):
+    #     return AST.ExpressionStmt(p.expression)
 
     @_('BREAK')
     def simple_statement(self, p):

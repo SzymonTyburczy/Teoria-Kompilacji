@@ -57,9 +57,9 @@ class MatrixParser(Parser):
     def simple_statement(self, p):
         return p.assignment
 
-    @_('expression')
-    def simple_statement(self, p):
-        return ('expression_stmt', p.expression)
+    # @_('expression')
+    # def simple_statement(self, p):
+    #     return ('expression_stmt', p.expression)
 
     @_('BREAK')
     def simple_statement(self, p):
