@@ -54,6 +54,7 @@ class TypeChecker(NodeVisitor):
                 ('float', 'float'): 'float',
                 ('matrix', 'matrix'): 'matrix',
                 ('vector', 'vector'): 'int',
+                ('string', 'int'): 'string',
             },
             '/': {
                 ('int', 'int'): 'int',
